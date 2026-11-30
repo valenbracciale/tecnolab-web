@@ -3175,3 +3175,26 @@ body:has(#calculadora[hidden]) .site-footer { visibility: hidden; animation: cal
   #canje-home, #opiniones { --union: 32px; }
 }
 /* /UNION-PLANCANJE-OPINIONES */
+
+/* SERVICIO TÉCNICO — Reparación de Mac (service.html #service-mac). Clases propias .mac-repair-, no afectan otras páginas.
+   Escritorio: texto y botón a la izquierda, dos tarjetas apiladas a la derecha, con el borde superior común. Celular: una columna. */
+.mac-repair { display: grid; grid-template-columns: 1fr; gap: var(--space-block); align-items: start; }
+@media (min-width: 900px) { .mac-repair { grid-template-columns: 1fr 1fr; gap: 64px; } }
+.mac-repair-texto .eyebrow { margin-top: 0; }
+.mac-repair-texto h2 { max-width: 22ch; }
+.mac-repair-bajada { margin: 16px 0 32px; color: var(--fg-2); }
+.mac-repair-cards { display: grid; grid-auto-rows: 1fr; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.mac-repair-card {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 28px;
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+.mac-repair-icon { display: grid; place-items: center; width: 48px; height: 48px; color: var(--accent); }
+.mac-repair-icon svg { width: 32px; height: 32px; }
+.mac-repair-card h3 { margin: 0 0 4px; }
+.mac-repair-card p { margin: 0; color: var(--fg-2); }
