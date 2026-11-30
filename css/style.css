@@ -3152,27 +3152,51 @@ body:has(#calculadora[hidden]) .site-footer { visibility: hidden; animation: cal
 }
 .canje-lado.is-listo + .canje-lado-linea { visibility: visible; }
 
-/* UNION-PLANCANJE-OPINIONES — las fotos animadas de #opiniones se montan sobre el borde inferior de la franja azul
-   (#canje-home), cada una con un desplazamiento distinto. Solo donde corre la capa animada (>768px, sin reduced-motion);
-   en celular las fotos van debajo del texto y no tocan la franja, así que no hay solapamiento.
-   --union = cuánto pueden subir como máximo. La capa se extiende hacia arriba ese alto (top negativo + padding) y las
-   celdas quedan en su lugar (top: --union); una de cada cuatro no sube y las demás suben 30, 60 o 100 % de --union.
-   Los textos de #opiniones agrandan su zona de «evitar» hacia abajo (padding + margin negativo, sin mover nada):
-   la celda que sube debajo de un texto ya viene atenuada por el JS y no lo tapa.
-   Para quitarlo: borrar este bloque. */
-@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
-  #canje-home { --union: 56px; padding-bottom: calc(clamp(48px, 6vw, 80px) + var(--union)); }
-  #opiniones { --union: 56px; z-index: 1; overflow: visible; }
-  #opiniones .opiniones-fx { top: calc(-1 * var(--union)); padding-top: var(--union); box-sizing: content-box; }
-  #opiniones .opiniones-fx .fx-cell { top: var(--union); }
-  #opiniones .opiniones-fx .fx-cell:nth-child(4n + 2) { top: calc(var(--union) * 0.7); }
-  #opiniones .opiniones-fx .fx-cell:nth-child(4n + 3) { top: 0; }
-  #opiniones .opiniones-fx .fx-cell:nth-child(4n) { top: calc(var(--union) * 0.4); }
-  #opiniones .opiniones-head .lede,
-  #opiniones .opiniones-head h2 { padding-bottom: var(--union); margin-bottom: calc(-1 * var(--union)); }
+/* UNION-PLANCANJE-OPINIONES — fotos de clientes "tiradas" sobre los bordes de #opiniones:
+   arriba se montan sobre la franja azul de Plan Canje (#canje-home) y abajo sobre el azul de #why-tecnolab.
+   Son 5 fotos FIJAS del HTML (.op-cruces, decorativas, aria-hidden), distintas de las celdas animadas (.fx-cell) que arma
+   js/main.js: el JS no las conoce, no les asigna opacidad ni las recicla. Igual se fuerza opacity:1 sin transición ni animación.
+   Las celdas animadas y la tira de celular siguen exactamente como estaban (dentro de su capa, que recorta).
+   --op-s = lado de la foto; cada una cruza el borde entre el 40 y el 50 % de su alto (25-30 % en celular).
+   Para quitarlo: borrar este bloque y el <div class="op-cruces"> de index.html. */
+.op-cruces { display: contents; }
+.op-cruza-arriba, .op-cruza-abajo {
+  position: absolute;
+  z-index: 3;
+  width: var(--op-s);
+  height: var(--op-s);
+  object-fit: cover;
+  border: 8px solid #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  opacity: 1 !important;
+  transition: none !important;
+  animation: none !important;
+  pointer-events: none;
 }
-@media (min-width: 769px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-  #canje-home, #opiniones { --union: 32px; }
+#opiniones { --op-s: clamp(120px, 11vw, 160px); position: relative; z-index: 3; overflow: visible; }
+body[data-page="home"] .site-main { overflow-x: clip; } /* las fotos rotadas cerca de los bordes no generan scroll horizontal */
+/* arriba: 45 / 50 / 40 % del alto por encima del borde, a izquierda, centro y derecha */
+.op-cruza-arriba.op-1 { left: 6%;  top: calc(var(--op-s) * -0.45); rotate: -3deg; }
+.op-cruza-arriba.op-2 { left: 46%; top: calc(var(--op-s) * -0.50); rotate: 2.5deg; }
+.op-cruza-arriba.op-3 { right: 7%; top: calc(var(--op-s) * -0.40); rotate: -1.5deg; }
+/* abajo: 42 / 48 % por debajo del borde, a los costados (el centro queda para los enlaces a las reseñas) */
+.op-cruza-abajo.op-4 { left: 14%;  bottom: calc(var(--op-s) * -0.42); rotate: 3.5deg; }
+.op-cruza-abajo.op-5 { right: 16%; bottom: calc(var(--op-s) * -0.48); rotate: -4deg; }
+/* espacio para que las fotos no tapen el texto ni el botón de la franja, ni el título y las cifras de #why-tecnolab */
+#canje-home { padding-bottom: calc(clamp(48px, 6vw, 80px) + var(--op-s-franja, 88px)); }
+#why-tecnolab { padding-top: calc(var(--space-section) + 88px); }
+@media (max-width: 768px) {
+  #opiniones { --op-s: 84px; }
+  .op-cruza-arriba, .op-cruza-abajo { border-width: 6px; border-radius: 10px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28); }
+  .op-cruza-arriba.op-1 { left: 4%;   top: calc(var(--op-s) * -0.28); }
+  .op-cruza-arriba.op-2 { left: 42%;  top: calc(var(--op-s) * -0.30); }
+  .op-cruza-arriba.op-3 { right: 5%;  top: calc(var(--op-s) * -0.25); }
+  .op-cruza-abajo.op-4  { left: 8%;   bottom: calc(var(--op-s) * -0.27); }
+  .op-cruza-abajo.op-5  { right: 10%; bottom: calc(var(--op-s) * -0.30); }
+  #canje-home { --op-s-franja: 40px; }
+  #opiniones { padding-top: calc(var(--space-section) + 16px); padding-bottom: calc(var(--space-section) + 16px); }
+  #why-tecnolab { padding-top: calc(var(--space-section) + 40px); }
 }
 /* /UNION-PLANCANJE-OPINIONES */
 
