@@ -1788,6 +1788,62 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   try { initCalculadora(); } catch (e) { /* mejora secundaria: un error aquí no corta el resto */ }
+
+  /* ============================================================
+     PLAN CANJE — pasos a los lados del formulario (≥1200px; el CSS los oculta debajo).
+     No toca la calculadora: solo lee dónde quedaron sus campos y ubica cada paso a esa altura.
+     Anclas: 1) campo «Modelo» (izq.), 2) «Salud de batería» — o, en «Mi modelo no está en la lista», el campo
+     que lo reemplaza — (der.), 3) botón «Ver mi valor estimado», alineado por abajo (izq.).
+     Una línea fina une los pasos pasando por detrás del formulario. Se recalcula al cambiar el tamaño del formulario.
+     ============================================================ */
+  function initPasosCanje() {
+    const root = document.getElementById("calculadora");
+    const lado = root && root.querySelector(".canje-lado");
+    const form = root && root.querySelector(".calc-card");
+    if (!lado || !form || root.hidden) return;
+    const pasos = [...lado.querySelectorAll(".canje-lado-paso")];
+    const trazo = root.querySelector(".canje-lado-linea path");
+    const visible = (el) => !!el && el.offsetParent !== null;
+    const campo = (id) => { const c = document.getElementById(id); return visible(c) ? c.closest(".calc-field") : null; };
+    const anclas = [
+      () => campo("calc-modelo"),
+      () => campo("calc-bateria") || campo("calc-modelo-texto") || campo("calc-nombre"),
+      () => form.querySelector(".calc-submit")
+    ];
+    let raf = 0;
+    const ubicar = () => {
+      raf = 0;
+      if (getComputedStyle(lado).display === "none") return;
+      const base = root.getBoundingClientRect();
+      pasos.forEach((p, i) => {
+        const a = anclas[i] && anclas[i]();
+        if (!a) return;
+        const r = a.getBoundingClientRect();
+        p.style.top = Math.round((i === pasos.length - 1 ? r.bottom - p.offsetHeight : r.top) - base.top) + "px";
+      });
+      if (trazo) {
+        // de cada paso sale la línea desde su lado interno, a la altura del número
+        const pts = pasos.map((p) => {
+          const r = p.getBoundingClientRect(), n = p.querySelector(".step-number").getBoundingClientRect();
+          const izq = p.classList.contains("canje-lado-paso--izq");
+          return [(izq ? r.right + 16 : r.left - 16) - base.left, n.top + n.height / 2 - base.top, izq];
+        });
+        let d = "M" + pts[0][0] + " " + pts[0][1];
+        for (let i = 1; i < pts.length; i++) {
+          const [x0, y0, izq0] = pts[i - 1], [x1, y1] = pts[i], k = 160;
+          d += " C" + (x0 + (izq0 ? k : -k)) + " " + y0 + " " + (x1 + (izq0 ? -k : k)) + " " + y1 + " " + x1 + " " + y1;
+        }
+        trazo.setAttribute("d", d);
+      }
+      lado.classList.add("is-listo");
+    };
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(ubicar); };
+    ubicar();
+    if ("ResizeObserver" in window) new ResizeObserver(pedir).observe(form);
+    window.addEventListener("resize", pedir);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(pedir);
+  }
+  try { initPasosCanje(); } catch (e) { /* mejora secundaria: un error aquí no corta el resto */ }
   /* ============================================================
      OPINIONES — dos piezas con los datos de js/reviews-data.js:
      a) #opiniones-franja (justo después del hero): promedios de Google Maps y reseñas en loop

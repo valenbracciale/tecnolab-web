@@ -3130,10 +3130,48 @@ html.promo-abierto { overflow: hidden; padding-right: var(--promo-barra, 0px); }
 .service-strip h3 { margin: 0; font-size: var(--fs-body); }
 
 /* Plan Canje: la calculadora se arma por JS (initCalculadora) dentro de #calculadora, que llega vacía y oculta en el HTML.
-   Mientras tanto, lo que sigue («Tres pasos») no se pinta: así no se ve primero una página sin calculadora que después
-   salta hacia abajo. Al armarse (o quitarse) la sección, el selector deja de aplicar. Si el JS no corre, aparece a los 2,5 s. */
-#calculadora[hidden]:empty ~ section { visibility: hidden; animation: calc-espera 0s 2.5s forwards; }
+   Mientras tanto, el footer no se pinta: así no se ve primero una página sin calculadora que después salta hacia abajo.
+   Al armarse (o quitarse) la sección, el selector deja de aplicar. Si el JS no corre, aparece a los 2,5 s. */
+body:has(#calculadora[hidden]) .site-footer { visibility: hidden; animation: calc-espera 0s 2.5s forwards; }
 @keyframes calc-espera { to { visibility: visible; } }
 
-/* Nosotros: la trayectoria quedó con 2 cifras (los «10 años» se muestran una sola vez, en el Home) */
-@media (min-width: 900px) { #nosotros-trayectoria .stat-row { grid-template-columns: repeat(2, 1fr); } }
+/* PLAN CANJE — pasos a los lados del formulario (solo ≥1200px; en celular y tablet no se muestran ni ocupan lugar).
+   js/main.js (initPasosCanje) pone el top de cada paso y dibuja la línea fina que los une por detrás del formulario. */
+.canje-lado, .canje-lado-linea { display: none; }
+@media (min-width: 1200px) {
+  #calculadora > .container { position: relative; z-index: 1; }
+  .canje-lado { display: block; position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; visibility: hidden; }
+  .canje-lado.is-listo { visibility: visible; }
+  .canje-lado-paso { position: absolute; top: 0; width: min(240px, calc(50% - 424px)); pointer-events: auto; }
+  .canje-lado-paso--izq { right: calc(50% + 400px); text-align: right; }
+  .canje-lado-paso--der { left: calc(50% + 400px); }
+  .canje-lado-paso .step-number { margin-bottom: 8px; font-size: clamp(56px, 5vw, 80px); }
+  .canje-lado-paso h3 { margin-bottom: 8px; }
+  .canje-lado-paso p { margin: 0; color: var(--fg-2); }
+  .canje-lado-linea { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; color: var(--line-strong); visibility: hidden; }
+}
+.canje-lado.is-listo + .canje-lado-linea { visibility: visible; }
+
+/* UNION-PLANCANJE-OPINIONES — las fotos animadas de #opiniones se montan sobre el borde inferior de la franja azul
+   (#canje-home), cada una con un desplazamiento distinto. Solo donde corre la capa animada (>768px, sin reduced-motion);
+   en celular las fotos van debajo del texto y no tocan la franja, así que no hay solapamiento.
+   --union = cuánto pueden subir como máximo. La capa se extiende hacia arriba ese alto (top negativo + padding) y las
+   celdas quedan en su lugar (top: --union); una de cada cuatro no sube y las demás suben 30, 60 o 100 % de --union.
+   Los textos de #opiniones agrandan su zona de «evitar» hacia abajo (padding + margin negativo, sin mover nada):
+   la celda que sube debajo de un texto ya viene atenuada por el JS y no lo tapa.
+   Para quitarlo: borrar este bloque. */
+@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+  #canje-home { --union: 56px; padding-bottom: calc(clamp(48px, 6vw, 80px) + var(--union)); }
+  #opiniones { --union: 56px; z-index: 1; overflow: visible; }
+  #opiniones .opiniones-fx { top: calc(-1 * var(--union)); padding-top: var(--union); box-sizing: content-box; }
+  #opiniones .opiniones-fx .fx-cell { top: var(--union); }
+  #opiniones .opiniones-fx .fx-cell:nth-child(4n + 2) { top: calc(var(--union) * 0.7); }
+  #opiniones .opiniones-fx .fx-cell:nth-child(4n + 3) { top: 0; }
+  #opiniones .opiniones-fx .fx-cell:nth-child(4n) { top: calc(var(--union) * 0.4); }
+  #opiniones .opiniones-head .lede,
+  #opiniones .opiniones-head h2 { padding-bottom: var(--union); margin-bottom: calc(-1 * var(--union)); }
+}
+@media (min-width: 769px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  #canje-home, #opiniones { --union: 32px; }
+}
+/* /UNION-PLANCANJE-OPINIONES */
