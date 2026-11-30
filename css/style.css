@@ -3097,22 +3097,9 @@ html.promo-abierto { overflow: hidden; padding-right: var(--promo-barra, 0px); }
    FASE 1 — HOME ORIENTADA A LA TIENDA (rama simplificar-web)
    Las secciones anteriores están en _archivado/home-secciones-anteriores.html (sus estilos siguen arriba, sin borrar).
    ========================================================================== */
-/* Accesos por categoría sobre el carrusel (reemplazan a #categorias) */
-.home-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; margin-bottom: 24px; }
-.home-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 20px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--white);
-  font-size: var(--fs-small);
-  font-weight: 600;
-  color: var(--fg);
-  transition: border-color 150ms, color 150ms;
-}
-.home-chip:hover { border-color: var(--accent); color: var(--accent); }
+/* Equipos destacados: sin chips de categoría; las tarjetas suben pegadas al encabezado */
+#catalogo-destacado .section-head { margin-bottom: 24px; }
+@media (max-width: 768px) { #catalogo-destacado .section-head { margin-bottom: 16px; } }
 
 /* Plan Canje compacto: una franja con título, frase y botón (alto máx. ~380px en escritorio) */
 .home-franja { position: relative; padding: clamp(48px, 6vw, 80px) 0; }
@@ -3220,3 +3207,53 @@ body[data-page="home"] .site-main { overflow-x: clip; } /* las fotos rotadas cer
 .mac-repair-icon svg { width: 32px; height: 32px; }
 .mac-repair-card h3 { margin: 0 0 4px; }
 .mac-repair-card p { margin: 0; color: var(--fg-2); }
+
+/* ==========================================================================
+   MOBILE COMPACTO (≤768px) — reseñas (.opiniones-franja, hoy en nosotros.html) y sucursales del Home (#sucursales).
+   Todo dentro de esta media query: escritorio no cambia.
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Reseñas: encabezado más corto, pastillas en una fila, leyenda chica y pegada */
+  .opiniones-franja { padding: 32px 0 36px; }
+  .franja-head { row-gap: 8px; margin-bottom: 16px; }
+  .franja-head h2 { font-size: 18px; line-height: 1.25; }
+  .franja-head .opiniones-score { flex-wrap: nowrap; gap: 8px; }
+  .franja-head .opiniones-score a { padding: 6px 12px; font-size: 12px; gap: 1px; }
+  .franja-head .opiniones-legend { margin-top: -2px; font-size: 11px; }
+  .opiniones-score .estrellas svg, .opinion-card .estrellas svg { width: 14px; height: 14px; }
+  /* Tarjetas: 80 % del ancho (se asoma la siguiente), alto según contenido, comentario en 4 líneas */
+  .franja-marquee { padding-block: 12px 24px; margin-block: -12px -24px; }
+  .franja-pista .opinion-card { flex: 0 0 80vw; height: auto; min-height: 0; margin-right: 12px; padding: 14px 16px; gap: 8px; }
+  .franja-pista .opinion-card blockquote {
+    flex: 0 0 auto;
+    font-size: 14px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+  }
+  /* Autor en una sola línea: inicial de 30px + nombre · sucursal · Local Guide */
+  .franja-pista .opinion-card-autor { gap: 8px; min-width: 0; }
+  .franja-pista .opinion-card-inicial { width: 30px; height: 30px; font-size: 13px; }
+  .franja-pista .opinion-card-datos { flex-direction: row; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .franja-pista .opinion-card-datos strong { flex: 0 0 auto; font-size: 13px; }
+  .franja-pista .opinion-card-datos span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  .franja-pista .opinion-card-datos .opinion-card-badge { flex: 0 0 auto; margin-top: 0; padding: 1px 6px; font-size: 11px; }
+
+  /* Sucursales del Home: dos tarjetas una al lado de la otra */
+  #sucursales .branches { grid-template-columns: 1fr 1fr; gap: 10px; }
+  #sucursales .branch-card { min-width: 0; }
+  #sucursales .branch-card-map { aspect-ratio: auto; height: 120px; }
+  #sucursales .branch-card-info { gap: 10px; padding: 10px 12px 12px; }
+  #sucursales .branch-card .branch-map-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0 0 2px; font-size: 15px; line-height: 1.2; }
+  #sucursales .branch-estado { margin-left: 0; gap: 4px; font-size: 11px; }
+  #sucursales .branch-estado::before { width: 6px; height: 6px; }
+  #sucursales .branch-card .branch-map-address,
+  #sucursales .branch-detalle { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+  #sucursales .branch-horario { gap: 1px; margin: 4px 0 6px; font-size: 12px; line-height: 1.35; }
+  #sucursales .branch-tel { align-self: stretch; font-size: 12px; }
+  #sucursales .branch-card-actions { gap: 6px; }
+  #sucursales .branch-card-actions .btn { width: 100%; min-height: 36px; padding: 0 8px; font-size: 12px; white-space: normal; text-align: center; }
+}
