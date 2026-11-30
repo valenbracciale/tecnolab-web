@@ -1547,7 +1547,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const root = document.getElementById("calculadora");
     if (!root || typeof CalculadoraCanje === "undefined" || typeof CANJE_OPCIONES === "undefined") return;
     const preview = new URLSearchParams(window.location.search).get("preview") === "1";
-    if (!habilitada && !preview) return;
+    if (!habilitada && !preview) { root.remove(); return; } // sin calculadora: se quita la sección vacía (y el CSS deja de reservar su lugar)
 
     const Calc = CalculadoraCanje;
     const TIMEOUT_MS = 10000;
@@ -1633,6 +1633,9 @@ document.addEventListener("DOMContentLoaded", () => {
         !habilitada ? el("p", { class: "calc-preview", text: "VISTA PREVIA — datos de ejemplo" }) : null,
         form, resultado)));
     root.hidden = false;
+    // Llegada con plan-canje.html#calculadora (botones del Home): al cargar, el navegador no pudo ir al ancla porque la
+    // sección estaba oculta y vacía. Ahora que existe, se lleva la vista a la calculadora sin animación.
+    if (location.hash === "#calculadora") root.scrollIntoView({ block: "start" });
 
     // --- Comportamiento
     const limpiar = () => {

@@ -3128,3 +3128,12 @@ html.promo-abierto { overflow: hidden; padding-right: var(--promo-barra, 0px); }
 @media (min-width: 900px) { .service-strip { grid-template-columns: repeat(4, 1fr); } }
 .service-strip li { display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
 .service-strip h3 { margin: 0; font-size: var(--fs-body); }
+
+/* Plan Canje: la calculadora se arma por JS (initCalculadora) dentro de #calculadora, que llega vacía y oculta en el HTML.
+   Mientras tanto, lo que sigue («Tres pasos») no se pinta: así no se ve primero una página sin calculadora que después
+   salta hacia abajo. Al armarse (o quitarse) la sección, el selector deja de aplicar. Si el JS no corre, aparece a los 2,5 s. */
+#calculadora[hidden]:empty ~ section { visibility: hidden; animation: calc-espera 0s 2.5s forwards; }
+@keyframes calc-espera { to { visibility: visible; } }
+
+/* Nosotros: la trayectoria quedó con 2 cifras (los «10 años» se muestran una sola vez, en el Home) */
+@media (min-width: 900px) { #nosotros-trayectoria .stat-row { grid-template-columns: repeat(2, 1fr); } }
