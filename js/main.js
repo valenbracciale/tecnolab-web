@@ -510,7 +510,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     window.addEventListener("resize", () => { if (abierto()) cerrar(false); });
   }
-  try { initNavCatalogo(); } catch (e) { /* mejora secundaria: un error aquí no corta el resto */ }
+  /* Fase 1 (rama simplificar-web): el menú pasa a 4 links directos y «Tienda» lleva a catalogo.html sin panel.
+     La función queda acá para poder volver atrás (tag antes-simplificar); no se llama. */
+  // try { initNavCatalogo(); } catch (e) { /* mejora secundaria: un error aquí no corta el resto */ }
 
   /* ============================================================
      DETALLE DE PRODUCTO — <dialog> modal que se abre al tocar una card (Home y catálogo).
