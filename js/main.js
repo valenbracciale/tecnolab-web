@@ -1790,58 +1790,88 @@ document.addEventListener("DOMContentLoaded", () => {
   try { initCalculadora(); } catch (e) { /* mejora secundaria: un error aquí no corta el resto */ }
 
   /* ============================================================
-     PLAN CANJE — pasos a los lados del formulario (≥1200px; el CSS los oculta debajo).
-     No toca la calculadora: solo lee dónde quedaron sus campos y ubica cada paso a esa altura.
-     Anclas: 1) campo «Modelo» (izq.), 2) «Salud de batería» — o, en «Mi modelo no está en la lista», el campo
-     que lo reemplaza — (der.), 3) botón «Ver mi valor estimado», alineado por abajo (izq.).
-     Una línea fina une los pasos pasando por detrás del formulario. Se recalcula al cambiar el tamaño del formulario.
+     PLANCANJE-PASOS — pasos a los lados del formulario (≥1320px; el CSS los oculta debajo).
+     No toca la calculadora ni sus eventos: solo lee dónde quedaron sus bloques y pone en cada tarjeta
+     --pc-step-y = centro vertical de su bloque (el CSS la centra ahí con translateY(-50%)).
+     Bloques: 1) Modelo + Capacidad, 2) Salud de batería + detalles (o «¿Qué modelo es?»), 3) equipo a canjear → botón.
+     Estado activo: .is-activo en la tarjeta del bloque con foco o, si no hay foco, del más cerca del centro de la
+     pantalla mientras el formulario está a la vista (IntersectionObserver). Se recalcula al cambiar el formulario.
      ============================================================ */
   function initPasosCanje() {
     const root = document.getElementById("calculadora");
-    const lado = root && root.querySelector(".canje-lado");
+    const lista = root && root.querySelector(".pc-step-list");
     const form = root && root.querySelector(".calc-card");
-    if (!lado || !form || root.hidden) return;
-    const pasos = [...lado.querySelectorAll(".canje-lado-paso")];
-    const trazo = root.querySelector(".canje-lado-linea path");
+    if (!lista || !form || root.hidden) return;
+    const pasos = [...lista.querySelectorAll(".pc-step-card")];
     const visible = (el) => !!el && el.offsetParent !== null;
-    const campo = (id) => { const c = document.getElementById(id); return visible(c) ? c.closest(".calc-field") : null; };
-    const anclas = [
-      () => campo("calc-modelo"),
-      () => campo("calc-bateria") || campo("calc-modelo-texto") || campo("calc-nombre"),
-      () => form.querySelector(".calc-submit")
+    const campo = (id) => { const c = document.getElementById(id); return visible(c) ? c.closest(".calc-field, .calc-check") : null; };
+    // cada bloque: lista de elementos del formulario que lo forman (se usan los visibles)
+    const bloques = [
+      () => [campo("calc-modelo"), campo("calc-capacidad")],
+      // con «Mi modelo no está en la lista» no hay batería: el bloque 2 pasa a ser el campo que la reemplaza
+      () => campo("calc-bateria") ? [campo("calc-bateria"), campo("calc-detalles"), campo("calc-detalles-texto")]
+        : [campo("calc-modelo-texto") || campo("calc-nombre")],
+      () => [campo("calc-deseado"), visible(form.querySelector(".calc-submit")) ? form.querySelector(".calc-submit") : null]
     ];
-    let raf = 0;
+    const caja = (i) => {
+      const els = bloques[i]().filter(Boolean);
+      if (!els.length) return null;
+      const rs = els.map((e) => e.getBoundingClientRect());
+      return { top: Math.min(...rs.map((r) => r.top)), bottom: Math.max(...rs.map((r) => r.bottom)) };
+    };
+    const enUso = () => getComputedStyle(lista).display !== "none";
+    let activo = -1, enFoco = -1, aLaVista = false, raf = 0;
+    const marcar = (i) => {
+      if (i === activo) return;
+      activo = i;
+      pasos.forEach((p, k) => p.classList.toggle("is-activo", k === i));
+    };
+    const elegir = () => {
+      if (enFoco >= 0) return marcar(enFoco);
+      if (!aLaVista) return marcar(-1);
+      const medio = innerHeight / 2;
+      let mejor = -1, dist = Infinity;
+      pasos.forEach((_, i) => {
+        const c = caja(i);
+        if (!c || c.bottom < 0 || c.top > innerHeight) return;
+        const d = Math.abs((c.top + c.bottom) / 2 - medio);
+        if (d < dist) { dist = d; mejor = i; }
+      });
+      marcar(mejor);
+    };
     const ubicar = () => {
       raf = 0;
-      if (getComputedStyle(lado).display === "none") return;
+      if (!enUso()) return;
       const base = root.getBoundingClientRect();
       pasos.forEach((p, i) => {
-        const a = anclas[i] && anclas[i]();
-        if (!a) return;
-        const r = a.getBoundingClientRect();
-        p.style.top = Math.round((i === pasos.length - 1 ? r.bottom - p.offsetHeight : r.top) - base.top) + "px";
+        const c = caja(i);
+        p.hidden = !c;
+        if (c) p.style.setProperty("--pc-step-y", Math.round((c.top + c.bottom) / 2 - base.top) + "px");
       });
-      if (trazo) {
-        // de cada paso sale la línea desde su lado interno, a la altura del número
-        const pts = pasos.map((p) => {
-          const r = p.getBoundingClientRect(), n = p.querySelector(".step-number").getBoundingClientRect();
-          const izq = p.classList.contains("canje-lado-paso--izq");
-          return [(izq ? r.right + 16 : r.left - 16) - base.left, n.top + n.height / 2 - base.top, izq];
-        });
-        let d = "M" + pts[0][0] + " " + pts[0][1];
-        for (let i = 1; i < pts.length; i++) {
-          const [x0, y0, izq0] = pts[i - 1], [x1, y1] = pts[i], k = 160;
-          d += " C" + (x0 + (izq0 ? k : -k)) + " " + y0 + " " + (x1 + (izq0 ? -k : k)) + " " + y1 + " " + x1 + " " + y1;
-        }
-        trazo.setAttribute("d", d);
-      }
-      lado.classList.add("is-listo");
+      lista.classList.add("is-listo");
+      elegir();
     };
     const pedir = () => { if (!raf) raf = requestAnimationFrame(ubicar); };
     ubicar();
     if ("ResizeObserver" in window) new ResizeObserver(pedir).observe(form);
     window.addEventListener("resize", pedir);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(pedir);
+    // activo por scroll: solo se escucha mientras el formulario está a la vista
+    let rafScroll = 0;
+    const alScroll = () => { if (!rafScroll) rafScroll = requestAnimationFrame(() => { rafScroll = 0; if (enUso()) elegir(); }); };
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((ents) => {
+        aLaVista = ents[0].isIntersecting;
+        window[aLaVista ? "addEventListener" : "removeEventListener"]("scroll", alScroll, { passive: true });
+        if (enUso()) elegir();
+      }).observe(form);
+    }
+    // activo por foco: escucha pasiva en el contenedor de la sección (no en el formulario)
+    root.addEventListener("focusin", (e) => {
+      enFoco = bloques.findIndex((b) => b().some((el) => el && el.contains(e.target)));
+      if (enUso()) elegir();
+    });
+    root.addEventListener("focusout", () => { enFoco = -1; if (enUso()) requestAnimationFrame(elegir); });
   }
   try { initPasosCanje(); } catch (e) { /* mejora secundaria: un error aquí no corta el resto */ }
   /* ============================================================
